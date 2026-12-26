@@ -1,7 +1,7 @@
 {
   "name": "us-savings-and-cd-rates",
   "title": "US Savings Account and CD Rates, Monthly",
-  "description": "The average US savings account paid 0.43% in December 2026, while the Federal Reserve's rate was 3.89%. A one-year CD paid 1.84%, a one-year Treasury 4.64%. Average deposit rates every month since April 2021, from the FDIC.",
+  "description": "The average US savings account paid 0.43% at the end of November 2026, while the Federal Reserve's rate was 3.89%. A one-year CD paid 1.84%, a one-year Treasury 4.64%. Average deposit rates every month since April 2021, from the FDIC.",
   "keywords": [
     "savings account interest rate",
     "CD rates",
@@ -55,7 +55,7 @@
           {
             "name": "published",
             "type": "date",
-            "description": "Day the FDIC published the rates. They are as of about the end of the month before."
+            "description": "Day the FDIC published the rates. They are as of the last business day of the month before."
           },
           {
             "name": "savings_pct",
@@ -159,8 +159,8 @@
   "views": [
     {
       "name": "savings",
-      "title": "The average US savings account paid 0.43% in December 2026, while the Federal Reserve's rate was 3.89%",
-      "description": "% a year, by month since April 2021. Savings accounts never averaged more than 0.47%, even when the Federal Reserve's rate was 5.33%.",
+      "title": "The average US savings account paid 0.43% at the end of November 2026, while the Federal Reserve's rate was 3.89%",
+      "description": "% a year, by date published since April 2021. Savings accounts never averaged more than 0.47%, even when the Federal Reserve's rate was 5.33%.",
       "resources": [
         "monthly"
       ],
@@ -519,8 +519,8 @@
     },
     {
       "name": "cd",
-      "title": "The average one-year CD paid 1.84% in December 2026, less than half the yield on a one-year Treasury",
-      "description": "% a year, by month since April 2021. A CD is a bank deposit locked for a set time.",
+      "title": "The average one-year CD paid 1.84% at the end of November 2026, less than half the yield on a one-year Treasury",
+      "description": "% a year, by date published since April 2021. A CD is a bank deposit locked for a set time.",
       "resources": [
         "monthly"
       ],

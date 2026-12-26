@@ -4,7 +4,7 @@
 
 python3 scripts/build.py            keep what is published, read the three newest pages, build data/
 python3 scripts/build.py --all      read every page since April 2021 again and rewrite archive/tables.json
-python3 scripts/build.py --offline  rebuild from archive/
+python3 scripts/build.py --offline  rebuild from archive/ (as retrieved on 26 December 2026; later months are only in data/)
 Then python3 scripts/guard.py ... (see .github/workflows/update.yml) compares with the published version.
 """
 import csv, datetime, html, json, re, sys, time, urllib.request
@@ -23,11 +23,13 @@ def fetch(url):
             if i == 4: raise
             time.sleep(15 * (i + 1))
 text = lambda s: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s))).strip()
-def pages():   # date published -> address, from the FDIC's list; the date inside three 2022 pages is wrong, so it is not used
+def pages():   # date published -> address, from the FDIC's list
     found = {datetime.datetime.strptime(d, '%B %d, %Y').date().isoformat(): u for u, d in re.findall(r'href="([^"]+)"[^>]*>\s*([A-Z][a-z]+ \d{1,2}, 20\d\d)\s*<', fetch(LIST))}
     return {d: u if u.startswith('http') else SITE + u for d, u in sorted(found.items()) if d >= '2021-04-01' and ('/national-rates' in u)}
-def read(url):   # {product: [national rate, market yield]} as printed
-    tables = [t for t in re.findall(r'(?s)<table.*?</table>', fetch(url)) if 'National Deposit Rates' in text(t)]; assert len(tables) == 1, ('table missing', url)
+def read(url, day):   # {product: [national rate, market yield]} as printed
+    page = fetch(url); said = re.search(r'Rate Cap Information as of ([A-Z][a-z]+ \d{1,2}, 20\d\d)', text(page))
+    assert said and datetime.datetime.strptime(said[1], '%B %d, %Y').date().isoformat() == day, ('page is not the one listed', url, day, said and said[0])
+    tables = [t for t in re.findall(r'(?s)<table.*?</table>', page) if 'National Deposit Rates' in text(t)]; assert len(tables) == 1, ('table missing', url)
     rows = [[text(c) for c in re.findall(r'(?s)<t[hd].*?</t[hd]>', r)] for r in re.findall(r'(?s)<tr.*?</tr>', tables[0])]
     head = rows[0]; assert head[0].startswith('Deposit Products') and re.fullmatch(r'National Deposit Rates 2', head[1]) and re.fullmatch(r'Treasury Yield 3', head[3]), ('columns changed', url, head)
     got = {r[0]: r for r in rows[1:]}; assert list(got) == PRODUCTS, ('products changed', url, list(got))
@@ -38,6 +40,7 @@ def read(url):   # {product: [national rate, market yield]} as printed
         assert re.fullmatch(r'\d+\.\d\d', n) and (p == '48 month CD' or re.fullmatch(r'\d+\.\d\d', y)), ('blank or text', url, r)
         assert abs(float(cap) - float(n) - .75) < .011, ('the FDIC cap is not the rate plus 0.75: columns mixed up?', url, r)
         out[p] = [n, y]
+    assert out['Savings'][1] == out['Interest Checking'][1] == out['Money Market'][1], ('the federal funds rate differs between rows', url)
     return out
 tables = json.loads(ARCHIVE.read_text()) if ARCHIVE.exists() else {}
 row = lambda d, t: {'published': d, **{c: t[p][0] for c, p in DEPOSIT.items()}, **{c: t[p][1] for c, p in MARKET.items()}}
@@ -46,7 +49,7 @@ if '--offline' not in sys.argv:
     if OUT.exists() and '--all' not in sys.argv: rows.update({r['published']: r for r in csv.DictReader(open(OUT))})
     listed = pages(); assert len(listed) >= 70, ('list of pages is short', len(listed))
     want = list(listed) if '--all' in sys.argv else sorted({d for d in listed if d not in rows} | set(list(listed)[-3:]))
-    for d in want: t = read(listed[d]); rows[d] = row(d, t); tables[d] = t; time.sleep(1)
+    for d in want: t = read(listed[d], d); rows[d] = row(d, t); tables[d] = t; time.sleep(1)
     if '--all' in sys.argv: ARCHIVE.write_text(json.dumps(dict(sorted(tables.items())), indent=0) + '\n')
     assert set(listed) <= set(rows)
     assert (datetime.date.today() - datetime.date.fromisoformat(max(rows))).days <= 75, ('source has stopped', max(rows))
