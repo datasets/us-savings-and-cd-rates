@@ -222,8 +222,10 @@
                   "tickCount": 6
                 },
                 "scale": {
-                  "zero": true,
-                  "nice": true
+                  "domain": [
+                    0,
+                    6
+                  ]
                 }
               },
               "tooltip": [
@@ -276,8 +278,10 @@
                   "tickCount": 6
                 },
                 "scale": {
-                  "zero": true,
-                  "nice": true
+                  "domain": [
+                    0,
+                    6
+                  ]
                 }
               },
               "tooltip": [
@@ -338,8 +342,10 @@
                   "tickCount": 6
                 },
                 "scale": {
-                  "zero": true,
-                  "nice": true
+                  "domain": [
+                    0,
+                    6
+                  ]
                 }
               },
               "text": {
@@ -390,8 +396,10 @@
                   "tickCount": 6
                 },
                 "scale": {
-                  "zero": true,
-                  "nice": true
+                  "domain": [
+                    0,
+                    6
+                  ]
                 }
               },
               "text": {
@@ -441,8 +449,10 @@
                   "tickCount": 6
                 },
                 "scale": {
-                  "zero": true,
-                  "nice": true
+                  "domain": [
+                    0,
+                    6
+                  ]
                 }
               },
               "text": {
@@ -492,8 +502,10 @@
                   "tickCount": 6
                 },
                 "scale": {
-                  "zero": true,
-                  "nice": true
+                  "domain": [
+                    0,
+                    6
+                  ]
                 }
               },
               "text": {
@@ -570,8 +582,10 @@
                   "tickCount": 6
                 },
                 "scale": {
-                  "zero": true,
-                  "nice": true
+                  "domain": [
+                    0,
+                    6
+                  ]
                 }
               },
               "tooltip": [
@@ -624,8 +638,10 @@
                   "tickCount": 6
                 },
                 "scale": {
-                  "zero": true,
-                  "nice": true
+                  "domain": [
+                    0,
+                    6
+                  ]
                 }
               },
               "tooltip": [
@@ -686,8 +702,10 @@
                   "tickCount": 6
                 },
                 "scale": {
-                  "zero": true,
-                  "nice": true
+                  "domain": [
+                    0,
+                    6
+                  ]
                 }
               },
               "text": {
@@ -738,8 +756,10 @@
                   "tickCount": 6
                 },
                 "scale": {
-                  "zero": true,
-                  "nice": true
+                  "domain": [
+                    0,
+                    6
+                  ]
                 }
               },
               "text": {
@@ -789,8 +809,10 @@
                   "tickCount": 6
                 },
                 "scale": {
-                  "zero": true,
-                  "nice": true
+                  "domain": [
+                    0,
+                    6
+                  ]
                 }
               },
               "text": {
@@ -840,8 +862,10 @@
                   "tickCount": 6
                 },
                 "scale": {
-                  "zero": true,
-                  "nice": true
+                  "domain": [
+                    0,
+                    6
+                  ]
                 }
               },
               "text": {
