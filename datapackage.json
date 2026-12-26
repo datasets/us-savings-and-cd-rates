@@ -1,0 +1,857 @@
+{
+  "name": "us-savings-and-cd-rates",
+  "title": "US Savings Account and CD Rates, Monthly",
+  "description": "The average US savings account paid 0.43% in December 2026, while the Federal Reserve's rate was 3.89%. A one-year CD paid 1.84%, a one-year Treasury 4.64%. Average deposit rates every month since April 2021, from the FDIC.",
+  "keywords": [
+    "savings account interest rate",
+    "CD rates",
+    "average savings rate",
+    "money market account rates",
+    "FDIC national rates",
+    "deposit rates",
+    "certificate of deposit"
+  ],
+  "licenses": [
+    {
+      "name": "US-PD",
+      "title": "Work of the US federal government (FDIC): public domain in the United States",
+      "path": "https://www.usa.gov/government-copyright"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Federal Deposit Insurance Corporation: National Rates and Rate Caps",
+      "path": "https://www.fdic.gov/national-rates-and-rate-caps"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "monthly",
+    "maxLagDays": 80,
+    "workflow": ".github/workflows/update.yml",
+    "gate": {
+      "resources": {
+        "monthly": {
+          "key": "published",
+          "dateField": "published",
+          "maxKeyLoss": 0
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "monthly",
+      "path": "data/monthly.csv",
+      "title": "Average US deposit rates, with the Federal Reserve rate and Treasury yields, by month",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "published"
+        ],
+        "fields": [
+          {
+            "name": "published",
+            "type": "date",
+            "description": "Day the FDIC published the rates. They are as of about the end of the month before."
+          },
+          {
+            "name": "savings_pct",
+            "type": "number",
+            "description": "Average rate on savings accounts, % a year."
+          },
+          {
+            "name": "interest_checking_pct",
+            "type": "number",
+            "description": "Average rate on checking accounts that pay interest, % a year."
+          },
+          {
+            "name": "money_market_pct",
+            "type": "number",
+            "description": "Average rate on money market deposit accounts, % a year."
+          },
+          {
+            "name": "cd_1_month_pct",
+            "type": "number",
+            "description": "Average rate on a 1-month certificate of deposit (CD), % a year."
+          },
+          {
+            "name": "cd_3_month_pct",
+            "type": "number",
+            "description": "Average rate on a 3-month certificate of deposit (CD), % a year."
+          },
+          {
+            "name": "cd_6_month_pct",
+            "type": "number",
+            "description": "Average rate on a 6-month certificate of deposit (CD), % a year."
+          },
+          {
+            "name": "cd_12_month_pct",
+            "type": "number",
+            "description": "Average rate on a 12-month certificate of deposit (CD), % a year."
+          },
+          {
+            "name": "cd_24_month_pct",
+            "type": "number",
+            "description": "Average rate on a 24-month certificate of deposit (CD), % a year."
+          },
+          {
+            "name": "cd_36_month_pct",
+            "type": "number",
+            "description": "Average rate on a 36-month certificate of deposit (CD), % a year."
+          },
+          {
+            "name": "cd_48_month_pct",
+            "type": "number",
+            "description": "Average rate on a 48-month certificate of deposit (CD), % a year."
+          },
+          {
+            "name": "cd_60_month_pct",
+            "type": "number",
+            "description": "Average rate on a 60-month certificate of deposit (CD), % a year."
+          },
+          {
+            "name": "fed_funds_rate_pct",
+            "type": "number",
+            "description": "Effective federal funds rate, the overnight rate the Federal Reserve steers, % a year, as listed by the FDIC."
+          },
+          {
+            "name": "treasury_1_month_pct",
+            "type": "number",
+            "description": "Yield on a 1-month US Treasury, % a year, as listed by the FDIC."
+          },
+          {
+            "name": "treasury_3_month_pct",
+            "type": "number",
+            "description": "Yield on a 3-month US Treasury, % a year, as listed by the FDIC."
+          },
+          {
+            "name": "treasury_6_month_pct",
+            "type": "number",
+            "description": "Yield on a 6-month US Treasury, % a year, as listed by the FDIC."
+          },
+          {
+            "name": "treasury_12_month_pct",
+            "type": "number",
+            "description": "Yield on a 12-month US Treasury, % a year, as listed by the FDIC."
+          },
+          {
+            "name": "treasury_24_month_pct",
+            "type": "number",
+            "description": "Yield on a 24-month US Treasury, % a year, as listed by the FDIC."
+          },
+          {
+            "name": "treasury_36_month_pct",
+            "type": "number",
+            "description": "Yield on a 36-month US Treasury, % a year, as listed by the FDIC."
+          },
+          {
+            "name": "treasury_60_month_pct",
+            "type": "number",
+            "description": "Yield on a 60-month US Treasury, % a year, as listed by the FDIC."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "savings",
+      "title": "The average US savings account paid 0.43% in December 2026, while the Federal Reserve's rate was 3.89%",
+      "description": "% a year, by month since April 2021. Savings accounts never averaged more than 0.47%, even when the Federal Reserve's rate was 5.33%.",
+      "resources": [
+        "monthly"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 330,
+        "transform": [
+          {
+            "calculate": "isDate(datum.published) ? datum.published : toDate(datum.published + 'T00:00:00Z')",
+            "as": "d"
+          },
+          {
+            "calculate": "utcFormat(datum.d, '%Y-%m-%d')",
+            "as": "day"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "day",
+                "as": "last"
+              }
+            ]
+          }
+        ],
+        "layer": [
+          {
+            "transform": [
+              {
+                "filter": "isValid(datum.fed_funds_rate_pct) && datum.fed_funds_rate_pct !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.fed_funds_rate_pct)*(1)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 1.8,
+              "color": "#8b929d"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% a year",
+                  "tickCount": 6
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Published",
+                  "format": "%-d %b %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Federal Reserve rate, %",
+                  "format": ".2f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "isValid(datum.savings_pct) && datum.savings_pct !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.savings_pct)*(1)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.2,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% a year",
+                  "tickCount": 6
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Published",
+                  "format": "%-d %b %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Average savings account, %",
+                  "format": ".2f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2023-12-18'"
+              },
+              {
+                "calculate": "toNumber(datum.fed_funds_rate_pct)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'Federal Reserve rate'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "center",
+              "dx": 10,
+              "dy": -14
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% a year",
+                  "tickCount": 6
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2024-06-17'"
+              },
+              {
+                "calculate": "toNumber(datum.savings_pct)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'Average savings account'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "center",
+              "dx": 0,
+              "dy": -16
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% a year",
+                  "tickCount": 6
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "toNumber(datum.savings_pct)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "format(datum.v,'.2f') + '%'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "left",
+              "dx": 5
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% a year",
+                  "tickCount": 6
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "toNumber(datum.fed_funds_rate_pct)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "format(datum.v,'.2f') + '%'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "left",
+              "dx": 5
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% a year",
+                  "tickCount": 6
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "cd",
+      "title": "The average one-year CD paid 1.84% in December 2026, less than half the yield on a one-year Treasury",
+      "description": "% a year, by month since April 2021. A CD is a bank deposit locked for a set time.",
+      "resources": [
+        "monthly"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 330,
+        "transform": [
+          {
+            "calculate": "isDate(datum.published) ? datum.published : toDate(datum.published + 'T00:00:00Z')",
+            "as": "d"
+          },
+          {
+            "calculate": "utcFormat(datum.d, '%Y-%m-%d')",
+            "as": "day"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "day",
+                "as": "last"
+              }
+            ]
+          }
+        ],
+        "layer": [
+          {
+            "transform": [
+              {
+                "filter": "isValid(datum.treasury_12_month_pct) && datum.treasury_12_month_pct !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.treasury_12_month_pct)*(1)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 1.8,
+              "color": "#8b929d"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% a year",
+                  "tickCount": 6
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Published",
+                  "format": "%-d %b %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "One-year US Treasury, %",
+                  "format": ".2f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "isValid(datum.cd_12_month_pct) && datum.cd_12_month_pct !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.cd_12_month_pct)*(1)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.2,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% a year",
+                  "tickCount": 6
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Published",
+                  "format": "%-d %b %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Average one-year CD, %",
+                  "format": ".2f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2023-10-16'"
+              },
+              {
+                "calculate": "toNumber(datum.treasury_12_month_pct)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'One-year Treasury'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "center",
+              "dx": 16,
+              "dy": -14
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% a year",
+                  "tickCount": 6
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2024-06-17'"
+              },
+              {
+                "calculate": "toNumber(datum.cd_12_month_pct)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'Average one-year CD'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "center",
+              "dx": 0,
+              "dy": -16
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% a year",
+                  "tickCount": 6
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "toNumber(datum.cd_12_month_pct)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "format(datum.v,'.2f') + '%'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "left",
+              "dx": 5
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% a year",
+                  "tickCount": 6
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "toNumber(datum.treasury_12_month_pct)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "format(datum.v,'.2f') + '%'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "left",
+              "dx": 5
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% a year",
+                  "tickCount": 6
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
